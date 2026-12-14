@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>WBSC 棒球模擬遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Archivo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eff4; --panel:#ffffff; --panel2:#f2f6f9; --ink:#10243a; --muted:#5b7186;
+  --line:#d3dee8; --navy:#0b2a4a; --navy2:#123a63; --red:#d7263d; --green:#0e7c4a;
+  --gold:#e8a812; --chip:#eef3f8; --shadow:0 10px 28px rgba(11,42,74,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#061524; --panel:#0c2238; --panel2:#102c47; --ink:#eaf2f8; --muted:#9db4c8;
+    --line:#21415f; --chip:#12314f; --shadow:0 10px 28px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+input,select{font-family:inherit;min-height:42px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 110px}
+
+/* ---------- header ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#081f38 0%,#0b2a4a 55%,#0e4d3a 130%);
+  color:#fff;border-bottom:4px solid var(--red)}
+.hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:340px;height:340px;border-radius:50%;
+  border:3px dashed rgba(255,255,255,.28);pointer-events:none}
+.hero-in{max-width:1180px;margin:0 auto;padding:26px 14px 22px;position:relative;z-index:1;
+  display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.diamond{flex:0 0 auto;width:74px;height:74px}
+.hero h1{margin:0;font-size:clamp(26px,5vw,42px);font-weight:900;letter-spacing:.02em;line-height:1.15}
+.hero .sub{margin:6px 0 0;color:#bcd3e8;font-size:15px}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);color:#fff;
+  border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.pill b{font-family:Archivo,sans-serif}
+.champ-banner{display:none;margin-top:14px;background:linear-gradient(90deg,#8a5d00,#e8a812,#8a5d00);
+  color:#221a00;border-radius:12px;padding:12px 16px;font-weight:900;font-size:18px}
+.champ-banner.show{display:block}
+
+/* ---------- panels / steps ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:18px;margin-top:16px}
+.step-tag{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:19px;margin:0 0 4px}
+.step-tag .n{background:var(--red);color:#fff;width:28px;height:28px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-family:Archivo,sans-serif;font-size:15px}
+.hint{color:var(--muted);font-size:14px;margin:2px 0 14px;line-height:1.6}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+select,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);
+  color:var(--ink);padding:9px 12px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+
+/* format cards */
+.fmt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:640px){.fmt-grid{grid-template-columns:1fr}}
+.fmt{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:14px;
+  padding:14px 16px;color:var(--ink);width:100%}
+.fmt .t{font-weight:900;font-size:17px;display:flex;align-items:center;gap:8px}
+.fmt .d{color:var(--muted);font-size:13.5px;line-height:1.65;margin-top:5px}
+.fmt.on{border-color:var(--red);background:var(--panel);box-shadow:0 0 0 3px rgba(215,38,61,.15)}
+.fmt .badge{font-size:11px;background:var(--green);color:#fff;border-radius:999px;padding:2px 8px;font-weight:700}
+
+/* option row */
+.opts{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.opts>div{flex:1 1 150px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--panel);color:var(--muted);font-weight:700;font-size:14px;padding:8px 4px}
+.seg button.on{background:var(--navy);color:#fff}
+@media(prefers-color-scheme:dark){.seg button.on{background:var(--red)}}
+.check{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;padding:9px 2px;cursor:pointer;min-height:42px}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+
+/* teams */
+.team-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.btn{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;
+  padding:8px 16px;font-weight:700;font-size:14.5px}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.green{background:var(--green);border-color:var(--green);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.team{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel2);
+  border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);width:100%}
+.team .code{font-family:Archivo,sans-serif;font-weight:800;font-size:13px;color:#fff;border-radius:8px;
+  padding:6px 7px;min-width:46px;text-align:center;letter-spacing:.04em}
+.team .nm{font-weight:800;font-size:15px;line-height:1.25}
+.team .pw{font-size:12px;color:var(--muted)}
+.team .bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;width:74px;overflow:hidden}
+.team .bar i{display:block;height:100%;background:var(--green)}
+.team{opacity:.45}
+.team.on{opacity:1;border-color:var(--green);box-shadow:0 0 0 3px rgba(14,124,74,.14)}
+.count-line{font-weight:900;font-size:15px;margin:12px 0 0}
+.count-line b{color:var(--red);font-family:Archivo,sans-serif;font-size:19px}
+.add-team{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:end}
+.add-team>div{flex:1 1 140px}
+input[type=range]{width:100%;accent-color:var(--red);min-height:42px}
+.err{display:none;background:rgba(215,38,61,.1);border:1.5px solid var(--red);color:var(--red);
+  border-radius:10px;padding:10px 14px;font-weight:700;margin-top:14px;font-size:14.5px}
+.err.show{display:block}
+.big-cta{width:100%;margin-top:16px;padding:15px;font-size:18px;font-weight:900;border-radius:14px}
+
+/* ---------- schedule ---------- */
+#playSection{display:none}
+#playSection.show{display:block}
+.play-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play-grid{grid-template-columns:1fr}}
+.stage-h{font-weight:900;font-size:17px;margin:20px 0 10px;display:flex;align-items:center;gap:9px}
+.stage-h::before{content:"";width:10px;height:22px;border-radius:3px;background:var(--red)}
+.stage-h:first-child{margin-top:2px}
+.match{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel2);
+  border:1.5px solid var(--line);border-radius:13px;padding:11px 14px;margin-bottom:9px;color:var(--ink)}
+.match .no{font-family:Archivo,sans-serif;font-weight:800;font-size:12px;color:var(--muted);min-width:38px}
+.match .teams{flex:1;min-width:0}
+.match .row{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;line-height:1.5}
+.match .row .code{font-family:Archivo,sans-serif;font-size:11px;color:#fff;border-radius:6px;padding:2px 6px;min-width:40px;text-align:center}
+.match .row .sc{margin-left:auto;font-family:Archivo,sans-serif;font-size:19px;font-weight:800;min-width:28px;text-align:right}
+.match .row.lose{color:var(--muted)}
+.match .row.tbd{color:var(--muted);font-weight:700;font-size:14.5px}
+.match .st{flex:0 0 auto;font-size:12.5px;font-weight:900;border-radius:999px;padding:6px 11px}
+.st.play{background:var(--red);color:#fff}
+.st.done{background:var(--chip);color:var(--muted)}
+.st.wait{background:var(--chip);color:var(--muted)}
+.match.next{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,168,18,.25)}
+.match.playable{cursor:pointer}
+.match.playable:hover{border-color:var(--red)}
+.match .note{font-size:12px;color:var(--muted);font-weight:700}
+
+/* standings */
+table.stand{width:100%;border-collapse:collapse;font-size:14px}
+table.stand th{color:var(--muted);font-size:12px;text-align:center;padding:6px 3px;border-bottom:2px solid var(--line)}
+table.stand td{padding:7px 3px;text-align:center;border-bottom:1px solid var(--line);font-family:Archivo,"Noto Sans TC",sans-serif}
+table.stand td.tm{text-align:left;font-weight:800;font-family:"Noto Sans TC",sans-serif;white-space:nowrap}
+table.stand tr.adv td{background:rgba(14,124,74,.1)}
+table.stand tr.champ td{background:rgba(232,168,18,.18)}
+.adv-tag{font-size:10.5px;background:var(--green);color:#fff;border-radius:999px;padding:1px 7px;font-weight:700;margin-left:5px;vertical-align:2px}
+.side-h{font-weight:900;font-size:16px;margin:18px 0 8px}
+.side-h:first-child{margin-top:0}
+.rank-list{list-style:none;margin:0;padding:0}
+.rank-list li{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-weight:800}
+.rank-list .medal{font-family:Archivo,sans-serif;width:30px;height:30px;border-radius:50%;background:var(--chip);
+  display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+.rank-list li:first-child .medal{background:var(--gold);color:#221a00}
+
+/* sticky action bar */
+.action-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);
+  border-top:1.5px solid var(--line);
+  padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.action-bar.show{display:block}
+.action-bar .in{max-width:1180px;margin:0 auto;display:flex;gap:9px;flex-wrap:wrap}
+.action-bar .btn{flex:1 1 0;padding:11px 4px;font-size:14.5px;font-weight:900;white-space:nowrap}
+.match .row .tnm{white-space:nowrap}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(4,18,32,.66);z-index:60;display:none;
+  align-items:flex-end;justify-content:center;padding:0}
+.overlay.show{display:flex}
+.sheet{background:var(--panel);color:var(--ink);width:100%;max-width:720px;max-height:92dvh;overflow:auto;
+  border-radius:20px 20px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.overlay{align-items:center;padding:20px}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 2px;font-size:20px;font-weight:900}
+.sheet .vs{color:var(--muted);font-weight:700;margin:0 0 14px}
+.line-wrap{overflow-x:auto}
+table.line{border-collapse:collapse;width:100%;table-layout:fixed;font-family:Archivo,"Noto Sans TC",sans-serif}
+table.line th,table.line td{border:1px solid var(--line);text-align:center;padding:8px 1px;font-size:14.5px}
+table.line th{background:var(--navy);color:#fff;font-size:12.5px}
+table.line th:first-child{width:23%}
+table.line td.tm{text-align:left;font-weight:800;font-family:"Noto Sans TC",sans-serif;white-space:nowrap;padding-left:8px;font-size:13.5px;overflow:hidden}
+table.line td.tot{font-weight:800;background:var(--panel2);font-size:17px}
+table.line td.cur{background:rgba(232,168,18,.3);font-weight:800}
+.play-by{margin:14px 0 0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;font-size:15px;line-height:1.7;min-height:54px}
+.play-by b{color:var(--red)}
+.sheet .btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.sheet .btns .btn{flex:1 1 auto;padding:12px;font-weight:900}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:80;
+  background:var(--navy);color:#fff;font-weight:800;border-radius:999px;padding:11px 20px;opacity:0;
+  pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <svg class="diamond" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 8 L92 50 L50 92 L8 50 Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width="3"/>
+      <path d="M50 30 L70 50 L50 70 L30 50 Z" fill="none" stroke="#e8a812" stroke-width="3"/>
+      <circle cx="50" cy="8" r="6" fill="#fff"/><circle cx="92" cy="50" r="6" fill="#fff"/>
+      <circle cx="50" cy="92" r="6" fill="#d7263d"/><circle cx="8" cy="50" r="6" fill="#fff"/>
+      <circle cx="50" cy="50" r="5" fill="#fff"/>
+    </svg>
+    <div style="flex:1;min-width:240px">
+      <h1 id="heroTitle">WBSC 棒球模擬遊戲</h1>
+      <p class="sub">自己排賽制、自己抽籤分組，點一場就開打九局——也可以交給程式一鍵模擬完整個賽事。</p>
+      <div class="meta" id="heroMeta"></div>
+      <div class="champ-banner" id="champBanner"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- STEP 1 -->
+  <section class="panel" id="setupPanel">
+    <h2 class="step-tag"><span class="n">1</span>選球賽名稱</h2>
+    <p class="hint">挑一個 WBSC 賽事，或自己取一個名字。</p>
+    <div class="grid2">
+      <div>
+        <label class="f" for="presetSel">賽事範本</label>
+        <select id="presetSel">
+          <option value="WBSC 世界棒球 12 強賽 Premier12">WBSC 世界棒球 12 強賽 Premier12</option>
+          <option value="WBSC U-18 世界盃棒球賽">WBSC U-18 世界盃棒球賽</option>
+          <option value="WBSC U-15 世界盃棒球賽">WBSC U-15 世界盃棒球賽</option>
+          <option value="WBSC U-12 世界盃棒球賽">WBSC U-12 世界盃棒球賽</option>
+          <option value="WBSC 女子棒球世界盃">WBSC 女子棒球世界盃</option>
+          <option value="WBSC 世界棒球經典邀請賽">WBSC 世界棒球經典邀請賽</option>
+          <option value="__custom">自訂名稱…</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="customName">自訂球賽名稱</label>
+        <input type="text" id="customName" placeholder="例如：志明哥盃國際棒球邀請賽" maxlength="40">
+      </div>
+    </div>
+
+    <h2 class="step-tag" style="margin-top:26px"><span class="n">2</span>安排賽制</h2>
+    <p class="hint">四種 WBSC 常見賽制，選一種再微調下面的選項。</p>
+    <div class="fmt-grid" id="fmtGrid"></div>
+
+    <div class="opts">
+      <div id="optGroups">
+        <label class="f">分組數</label>
+        <div class="seg" id="segGroups">
+          <button type="button" data-v="2" class="on">2 組</button>
+          <button type="button" data-v="4">4 組</button>
+        </div>
+      </div>
+      <div id="optAdvance">
+        <label class="f">每組晉級隊數</label>
+        <div class="seg" id="segAdvance">
+          <button type="button" data-v="1">取 1 隊</button>
+          <button type="button" data-v="2" class="on">取 2 隊</button>
+        </div>
+      </div>
+      <div>
+        <label class="f">分組／種子方式</label>
+        <div class="seg" id="segSeed">
+          <button type="button" data-v="snake" class="on">依戰力蛇形</button>
+          <button type="button" data-v="random">隨機抽籤</button>
+        </div>
+      </div>
+      <div id="optBronze">
+        <label class="f">銅牌戰</label>
+        <label class="check"><input type="checkbox" id="chkBronze" checked> 打季軍決定戰</label>
+      </div>
+      <div id="optFinal" style="display:none">
+        <label class="f">冠軍戰</label>
+        <label class="check"><input type="checkbox" id="chkFinal" checked> 前 2 名再打冠軍戰</label>
+      </div>
+    </div>
+
+    <h2 class="step-tag" style="margin-top:26px"><span class="n">3</span>挑參賽隊伍</h2>
+    <p class="hint">點隊伍卡片加入／移除。戰力數字會影響模擬勝率——強隊比較常贏，但棒球什麼都可能發生。</p>
+    <div class="team-tools">
+      <button type="button" class="btn" data-pick="8">前 8 強</button>
+      <button type="button" class="btn" data-pick="12">前 12 強</button>
+      <button type="button" class="btn" data-pick="16">前 16 強</button>
+      <button type="button" class="btn" id="pickRandom">隨機挑 12 隊</button>
+      <button type="button" class="btn" id="pickClear">全部清除</button>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+    <p class="count-line">已選 <b id="selCount">0</b> 隊<span id="selHint" style="color:var(--muted);font-weight:700"></span></p>
+
+    <div class="add-team">
+      <div><label class="f" for="newTeamName">自訂隊伍名稱</label>
+        <input type="text" id="newTeamName" placeholder="例如：志明哥明星隊" maxlength="16"></div>
+      <div><label class="f" for="newTeamPow">戰力 <span id="powVal">85</span></label>
+        <input type="range" id="newTeamPow" min="65" max="98" value="85"></div>
+      <button type="button" class="btn navy" id="addTeamBtn">＋ 加入隊伍</button>
+    </div>
+
+    <div class="err" id="setupErr"></div>
+    <button type="button" class="btn primary big-cta" id="genBtn">排出賽程表，開始比賽</button>
+  </section>
+
+  <!-- PLAY -->
+  <section id="playSection">
+    <div class="play-grid">
+      <div class="panel" style="margin-top:16px">
+        <h2 class="step-tag"><span class="n">▶</span><span id="schedTitle">賽程表</span></h2>
+        <p class="hint">點任何一場「開打」就會逐局模擬九局；打完的場次點下去看逐局比分，也可以重打。</p>
+        <div id="schedule"></div>
+      </div>
+      <aside class="panel" style="margin-top:16px">
+        <div id="sidePanel"></div>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:18px">
+          <button type="button" class="btn" id="copyBtn">複製賽事結果文字</button>
+          <button type="button" class="btn" id="editBtn">修改賽制／隊伍（重新排）</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div class="action-bar" id="actionBar">
+  <div class="in">
+    <button type="button" class="btn primary" id="nextBtn">模擬下一場</button>
+    <button type="button" class="btn green" id="allBtn">一鍵模擬全部賽程</button>
+    <button type="button" class="btn" id="resetBtn">重置所有比分</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="比賽比分">
+  <div class="sheet">
+    <h2 id="sheetTitle"></h2>
+    <p class="vs" id="sheetVs"></p>
+    <div class="line-wrap"><table class="line" id="lineTable"></table></div>
+    <div class="play-by" id="playBy"></div>
+    <div class="btns" id="sheetBtns"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 資料 ================= */
+var BASE_TEAMS = [
+  ["TPE","中華台北",88,"#0e7c4a"],["JPN","日本",95,"#123a63"],["USA","美國",93,"#8c1d40"],
+  ["KOR","韓國",90,"#20509e"],["DOM","多明尼加",90,"#0b3d91"],["MEX","墨西哥",89,"#046a38"],
+  ["VEN","委內瑞拉",89,"#7a1f2b"],["PUR","波多黎各",86,"#b22234"],["CUB","古巴",85,"#002a8f"],
+  ["NED","荷蘭",84,"#e06a00"],["CAN","加拿大",84,"#c8102e"],["PAN","巴拿馬",83,"#005293"],
+  ["AUS","澳洲",82,"#0a7a42"],["COL","哥倫比亞",82,"#b8860b"],["ITA","義大利",81,"#0064aa"],
+  ["GBR","英國",80,"#3a2a6b"],["NIC","尼加拉瓜",80,"#1a6b8a"],["ESP","西班牙",79,"#aa151b"],
+  ["CZE","捷克",78,"#11457e"],["CHN","中國",76,"#a6192e"]
+];
+var FORMATS = {
+  super:   {t:"小組賽 ＋ 超級循環", badge:"Premier12 經典",
+            d:"分 2 組打單循環，每組前 2 名晉級超級循環（同組對戰成績直接帶入），超級循環前 2 名打冠軍戰、3／4 名打銅牌戰。"},
+  groupko: {t:"小組賽 ＋ 單敗淘汰", badge:"世界盃常用",
+            d:"先分組單循環，每組取前幾名交叉進入淘汰賽，一場定生死打到冠軍。"},
+  knockout:{t:"單敗淘汰", badge:"最刺激",
+            d:"不分組、直接淘汰賽。依戰力排種子，隊數不是 2 的次方時，高種子首輪輪空。輸一場就回家。"},
+  league:  {t:"單循環聯賽", badge:"最公平",
+            d:"每隊跟每一隊都打一場，用積分榜決定名次；也可以讓前 2 名再打一場冠軍戰。"}
+};
+
+var teams = BASE_TEAMS.map(function(a,i){
+  return {id:"t"+i, code:a[0], name:a[1], power:a[2], color:a[3], custom:false};
+});
+var selected = {};
+teams.slice(0,12).forEach(function(t){ selected[t.id]=true; });
+var cfg = {format:"super", groups:2, advance:2, seed:"snake", bronze:true, final:true};
+var game = null;          /* {title, matches:[], groups:[ [ids] ], ...} */
+var animTimer = null, autoTimer = null;
+
+/* ================= 小工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function teamById(id){ for(var i=0;i<teams.length;i++) if(teams[i].id===id) return teams[i]; return null; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;} return a; }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("show");},2400); }
+function poisson(lambda){
+  var L=Math.exp(-lambda), k=0, p=1;
+  do{ k++; p*=Math.random(); }while(p>L && k<12);
+  return k-1;
+}
+
+/* ================= 比分引擎（不離譜版） =================
+   每隊預期得分以 4.2 分為基準，依雙方戰力差微調（約 2～7 分），
+   再把得分用 Poisson 分配到每一局：大多數半局 0 分，
+   偶爾 1～2 分，很少大局。總分通常落在 0～10 分。 */
+function expectedRuns(att, def){
+  var v = 4.0 * Math.exp((att.power - def.power) / 70);
+  /* 當天狀態起伏：強隊也會烙賽，弱隊也有爆發的一天 */
+  v *= Math.exp((Math.random()+Math.random()+Math.random()-1.5) * 0.35);
+  return Math.max(1.4, Math.min(8.0, v));
+}
+function halfInningRuns(lambdaPerInning){
+  return Math.min(5, poisson(lambdaPerInning));
+}
+function simulateGame(home, away){
+  var lamH = expectedRuns(home, away)/9, lamA = expectedRuns(away, home)/9;
+  var innH=[], innA=[], rH=0, rA=0, note="";
+  for(var inn=1; ; inn++){
+    var boost = inn>9 ? 1.7 : 1;               /* 延長賽突破僵局，得分機會變高 */
+    var a = halfInningRuns(lamA*boost); innA.push(a); rA+=a;
+    var homeBats = true;
+    if(inn===9 && rH>rA) homeBats=false;       /* 九局下不用打 */
+    if(inn>9 && rH>rA) homeBats=false;
+    if(homeBats){
+      var h = halfInningRuns(lamH*boost); innH.push(h); rH+=h;
+    } else {
+      innH.push("X");
+    }
+    if(inn>=5 && Math.abs(rH-rA)>=15){ note="五局提前結束（15 分差）"; break; }
+    if(inn>=7 && Math.abs(rH-rA)>=10){ note="提前結束（10 分差扣倒）"; break; }
+    if(inn>=9 && rH!==rA) break;
+    if(inn>=15){ /* 極端狀況：強迫分出勝負 */
+      if(rH===rA){ if(Math.random()<0.5){innH[innH.length-1]++;rH++;}else{innA[innA.length-1]++;rA++;} }
+      break;
+    }
+  }
+  if(innA.length>9 && !note) note="延長 "+innA.length+" 局（突破僵局制）";
+  function hits(runs){ var h=runs+poisson(4.6); if(runs>0&&h<1)h=1; return Math.min(18,h); }
+  return {innH:innH, innA:innA, rH:rH, rA:rA,
+          hH:hits(rH), hA:hits(rA),
+          eH:Math.min(3,poisson(0.55)), eA:Math.min(3,poisson(0.55)), note:note};
+}
+
+/* ================= 賽程產生 ================= */
+var matchSeq = 0;
+function mkMatch(stage, stageLabel, round, srcH, srcA, groupIdx){
+  matchSeq++;
+  return {id:"m"+matchSeq, no:matchSeq, stage:stage, stageLabel:stageLabel, round:round,
+          group:(groupIdx==null?-1:groupIdx), srcH:srcH, srcA:srcA,
+          homeId:null, awayId:null, result:null, bye:false};
+}
+function srcTeam(id){ return {type:"team", id:id}; }
+function srcLabel(src){
+  if(!src) return "輪空";
+  switch(src.type){
+    case "team": return teamById(src.id).name;
+    case "groupRank": return "ABCDEFGH"[src.group]+" 組第 "+src.rank+" 名";
+    case "superRank": return "超級循環第 "+src.rank+" 名";
+    case "leagueRank": return "聯賽第 "+src.rank+" 名";
+    case "winner": return matchLabel(src.matchId)+" 勝者";
+    case "loser": return matchLabel(src.matchId)+" 敗者";
+  }
+  return "待定";
+}
+function matchLabel(id){
+  if(!game) return "比賽";
+  for(var i=0;i<game.matches.length;i++) if(game.matches[i].id===id)
+    return game.matches[i].stageLabel.replace(/賽$/,"")+"（第 "+game.matches[i].no+" 場）";
+  return "比賽";
+}
+/* 單循環配對（circle method），回傳每輪的配對陣列 */
+function roundRobin(ids){
+  var arr = ids.slice();
+  if(arr.length%2) arr.push(null);
+  var n=arr.length, rounds=[];
+  for(var r=0;r<n-1;r++){
+    var pairs=[];
+    for(var i=0;i<n/2;i++){
+      var a=arr[i], b=arr[n-1-i];
+      if(a&&b) pairs.push(r%2? [b,a]:[a,b]);
+    }
+    rounds.push(pairs);
+    arr.splice(1,0,arr.pop());
+  }
+  return rounds;
+}
+function seedOrder(n){ /* 標準淘汰賽種子位置：1,8,4,5,2,7,3,6… */
+  var order=[1,2];
+  while(order.length<n){
+    var m=order.length*2, next=[];
+    order.forEach(function(s){ next.push(s); next.push(m+1-s); });
+    order=next;
+  }
+  return order;
+}
+function koLabel(matchesInRound){
+  return matchesInRound===1?"冠軍戰":matchesInRound===2?"準決賽":
+         matchesInRound===4?"八強賽":matchesInRound===8?"十六強賽":"淘汰賽";
+}
+/* slots：淘汰賽第一輪位置（src 或 null=輪空），長度為 2 的次方 */
+function buildBracket(slots, bronze){
+  var matches=[], cur=[];
+  var roundNo=1, count=slots.length/2;
+  for(var i=0;i<slots.length;i+=2){
+    var m=mkMatch(count===1?"final":"knockout", koLabel(count), roundNo, slots[i], slots[i+1]);
+    matches.push(m); cur.push(m);
+  }
+  var semis=null;
+  while(cur.length>1){
+    if(cur.length===2) semis=cur;
+    var next=[], c=cur.length/2; roundNo++;
+    for(var j=0;j<cur.length;j+=2){
+      var mm=mkMatch(c===1?"final":"knockout", koLabel(c), roundNo,
+                     {type:"winner",matchId:cur[j].id}, {type:"winner",matchId:cur[j+1].id});
+      matches.push(mm); next.push(mm);
+    }
+    cur=next;
+  }
+  if(bronze && semis){
+    matches.push(mkMatch("bronze","銅牌戰",roundNo,
+      {type:"loser",matchId:semis[0].id},{type:"loser",matchId:semis[1].id}));
+  }
+  return matches;
+}
+function assignGroups(ids, g){
+  var ordered = cfg.seed==="random" ? shuffle(ids)
+    : ids.slice().sort(function(a,b){return teamById(b).power-teamById(a).power;});
+  var groups=[]; for(var i=0;i<g;i++) groups.push([]);
+  if(cfg.seed==="random"){
+    ordered.forEach(function(id,i){ groups[i%g].push(id); });
+  }else{ /* 蛇形：1,2,3,4 / 4,3,2,1 … */
+    ordered.forEach(function(id,i){
+      var row=Math.floor(i/g), col=i%g;
+      groups[row%2? g-1-col : col].push(id);
+    });
+  }
+  return groups;
+}
+
+function generate(){
+  var ids = teams.filter(function(t){return selected[t.id];}).map(function(t){return t.id;});
+  var err = validate(ids);
+  if(err){ $("setupErr").textContent=err; $("setupErr").classList.add("show"); return; }
+  $("setupErr").classList.remove("show");
+  matchSeq=0;
+  var title = $("presetSel").value==="__custom"
+    ? ($("customName").value.trim()||"自訂棒球邀請賽") : $("presetSel").value;
+  game = {title:title, format:cfg.format, matches:[], groups:[], groupNames:[]};
+  var i, r;
+
+  if(cfg.format==="super" || cfg.format==="groupko"){
+    var g = cfg.format==="super" ? 2 : cfg.groups;
+    game.groups = assignGroups(ids, g);
+    game.groupNames = game.groups.map(function(_,i){return "ABCDEFGH"[i]+" 組";});
+    /* 小組賽：依輪次交錯排出 */
+    var perGroup = game.groups.map(function(gr){ return roundRobin(gr); });
+    var maxRounds = Math.max.apply(null, perGroup.map(function(x){return x.length;}));
+    for(r=0;r<maxRounds;r++)
+      for(i=0;i<g;i++)
+        (perGroup[i][r]||[]).forEach(function(p){
+          game.matches.push(mkMatch("group", game.groupNames[i]+"小組賽", r+1, srcTeam(p[0]), srcTeam(p[1]), i));
+        });
+    if(cfg.format==="super"){
+      var A1={type:"groupRank",group:0,rank:1}, A2={type:"groupRank",group:0,rank:2},
+          B1={type:"groupRank",group:1,rank:1}, B2={type:"groupRank",group:1,rank:2};
+      game.matches.push(mkMatch("super","超級循環",1,A1,B2));
+      game.matches.push(mkMatch("super","超級循環",1,B1,A2));
+      game.matches.push(mkMatch("super","超級循環",2,A1,B1));
+      game.matches.push(mkMatch("super","超級循環",2,A2,B2));
+      game.matches.push(mkMatch("final","冠軍戰",3,{type:"superRank",rank:1},{type:"superRank",rank:2}));
+      if(cfg.bronze)
+        game.matches.push(mkMatch("bronze","銅牌戰",3,{type:"superRank",rank:3},{type:"superRank",rank:4}));
+    }else{
+      var slots = groupKoSlots(g, cfg.advance);
+      game.matches = game.matches.concat(buildBracket(slots, cfg.bronze));
+    }
+  }
+  else if(cfg.format==="knockout"){
+    var ordered = cfg.seed==="random" ? shuffle(ids)
+      : ids.slice().sort(function(a,b){return teamById(b).power-teamById(a).power;});
+    var size=1; while(size<ordered.length) size*=2;
+    var order=seedOrder(size);
+    var slots2=order.map(function(s){ return s<=ordered.length? srcTeam(ordered[s-1]) : null; });
+    game.matches = buildBracket(slots2, cfg.bronze);
+  }
+  else if(cfg.format==="league"){
+    var rounds=roundRobin(cfg.seed==="random"? shuffle(ids)
+      : ids.slice().sort(function(a,b){return teamById(b).power-teamById(a).power;}));
+    rounds.forEach(function(pairs,ri){
+      pairs.forEach(function(p){
+        game.matches.push(mkMatch("league","單循環聯賽",ri+1,srcTeam(p[0]),srcTeam(p[1])));
+      });
+    });
+    if(cfg.final)
+      game.matches.push(mkMatch("final","冠軍戰",rounds.length+1,
+        {type:"leagueRank",rank:1},{type:"leagueRank",rank:2}));
+  }
+  refresh();
+  $("setupPanel").style.display="none";
+  $("playSection").classList.add("show");
+  $("actionBar").classList.add("show");
+  $("schedTitle").textContent = title+"・賽程表";
+  renderAll();
+  window.scrollTo({top:0,behavior:"smooth"});
+  toast("賽程表排好了，點一場開打！");
+}
+function groupKoSlots(g, adv){
+  function gr(gi,rank){ return {type:"groupRank",group:gi,rank:rank}; }
+  var pairs=[];
+  if(adv===1){
+    if(g===2) pairs=[[gr(0,1),gr(1,1)]];
+    else pairs=[[gr(0,1),gr(3,1)],[gr(1,1),gr(2,1)]];
+  }else{
+    if(g===2) pairs=[[gr(0,1),gr(1,2)],[gr(1,1),gr(0,2)]];
+    else pairs=[[gr(0,1),gr(3,2)],[gr(1,1),gr(2,2)],[gr(2,1),gr(1,2)],[gr(3,1),gr(0,2)]];
+  }
+  var slots=[]; pairs.forEach(function(p){ slots.push(p[0],p[1]); });
+  return slots;
+}
+function validate(ids){
+  var n=ids.length;
+  if(n<4) return "至少要選 4 隊才能排賽程，目前選了 "+n+" 隊。";
+  if(cfg.format==="super"){
+    if(n%2) return "超級循環賽制要分 2 組，隊數必須是偶數，目前 "+n+" 隊，請再加或減 1 隊。";
+    if(n<6) return "超級循環每組至少 3 隊，請至少選 6 隊。";
+  }
+  if(cfg.format==="groupko"){
+    if(n < cfg.groups*3) return cfg.groups+" 組每組至少 3 隊，請至少選 "+(cfg.groups*3)+" 隊（目前 "+n+" 隊）。";
+    if(cfg.groups===4 && cfg.advance===2 && n<12) return "4 組取 2 隊進八強，建議至少 12 隊才打得起來（目前 "+n+" 隊）。";
+  }
+  if(cfg.format==="league" && n>12)
+    return "單循環 "+n+" 隊要打 "+(n*(n-1)/2)+" 場，太多了！請選 12 隊以內，或改用小組賽制。";
+  return null;
+}
+
+/* ================= 積分榜與晉級判定 ================= */
+function standings(teamIds, matchList){
+  var tbl={};
+  teamIds.forEach(function(id){ tbl[id]={id:id,w:0,l:0,rs:0,ra:0}; });
+  matchList.forEach(function(m){
+    if(!m.result || !tbl[m.homeId] || !tbl[m.awayId]) return;
+    var H=tbl[m.homeId], A=tbl[m.awayId];
+    H.rs+=m.result.rH; H.ra+=m.result.rA; A.rs+=m.result.rA; A.ra+=m.result.rH;
+    if(m.result.rH>m.result.rA){ H.w++; A.l++; } else { A.w++; H.l++; }
+  });
+  return teamIds.map(function(id){return tbl[id];}).sort(function(a,b){
+    if(b.w!==a.w) return b.w-a.w;
+    if(a.ra!==b.ra) return a.ra-b.ra;                    /* 失分少優先（WBSC 精神） */
+    if((b.rs-b.ra)!==(a.rs-a.ra)) return (b.rs-b.ra)-(a.rs-a.ra);
+    if(b.rs!==a.rs) return b.rs-a.rs;
+    return teamById(b.id).power-teamById(a.id).power;
+  });
+}
+function stageDone(stage, groupIdx){
+  var ms=game.matches.filter(function(m){return m.stage===stage && (groupIdx==null||m.group===groupIdx);});
+  return ms.length>0 && ms.every(function(m){return !!m.result;});
+}
+function groupStandings(gi){
+  return standings(game.groups[gi],
+    game.matches.filter(function(m){return m.stage==="group"&&m.group===gi;}));
+}
+function superTeamIds(){
+  if(!(stageDone("group",0)&&stageDone("group",1))) return null;
+  return [groupStandings(0)[0].id, groupStandings(0)[1].id,
+          groupStandings(1)[0].id, groupStandings(1)[1].id];
+}
+function superStandings(){
+  var ids=superTeamIds(); if(!ids) return null;
+  /* 帶入同組對戰成績 + 超級循環新打的 4 場 */
+  var carried=game.matches.filter(function(m){
+    return m.stage==="group" && ids.indexOf(m.homeId)>=0 && ids.indexOf(m.awayId)>=0; });
+  var sup=game.matches.filter(function(m){return m.stage==="super";});
+  return standings(ids, carried.concat(sup));
+}
+function leagueStandings(){
+  var ids=[]; game.matches.forEach(function(m){
+    if(m.stage==="league"){ if(ids.indexOf(m.homeId)<0)ids.push(m.homeId);
+                            if(ids.indexOf(m.awayId)<0)ids.push(m.awayId); }});
+  return standings(ids, game.matches.filter(function(m){return m.stage==="league";}));
+}
+function resolveSrc(src){
+  if(!src) return null;
+  switch(src.type){
+    case "team": return src.id;
+    case "groupRank":
+      return stageDone("group",src.group) ? groupStandings(src.group)[src.rank-1].id : null;
+    case "superRank":
+      return stageDone("super") ? superStandings()[src.rank-1].id : null;
+    case "leagueRank":
+      return stageDone("league") ? leagueStandings()[src.rank-1].id : null;
+    case "winner": case "loser": {
+      var m=game.matches.filter(function(x){return x.id===src.matchId;})[0];
+      if(!m) return null;
+      if(m.bye) return src.type==="winner" ? (m.homeId||m.awayId) : null;
+      if(!m.result) return null;
+      var win = m.result.rH>m.result.rA ? m.homeId : m.awayId;
+      var lose = m.result.rH>m.result.rA ? m.awayId : m.homeId;
+      return src.type==="winner" ? win : lose;
+    }
+  }
+  return null;
+}
+function refresh(){
+  if(!game) return;
+  for(var pass=0;pass<6;pass++){
+    game.matches.forEach(function(m){
+      m.homeId=resolveSrc(m.srcH); m.awayId=resolveSrc(m.srcA);
+      m.bye = (!m.srcH || !m.srcA) && !!(m.homeId||m.awayId);
+    });
+  }
+}
+function playable(m){ return m.homeId && m.awayId && !m.result && !m.bye; }
+function nextMatch(){ return game.matches.filter(playable)[0] || null; }
+function finalMatch(){ return game.matches.filter(function(m){return m.stage==="final";})[0]||null; }
+function championInfo(){
+  var f=finalMatch();
+  if(f && f.result){
+    var win=f.result.rH>f.result.rA?f.homeId:f.awayId;
+    var lose=f.result.rH>f.result.rA?f.awayId:f.homeId;
+    var b=game.matches.filter(function(m){return m.stage==="bronze";})[0];
+    var third=b&&b.result?(b.result.rH>b.result.rA?b.homeId:b.awayId):null;
+    var fourth=b&&b.result?(b.result.rH>b.result.rA?b.awayId:b.homeId):null;
+    return {first:win, second:lose, third:third, fourth:fourth};
+  }
+  if(game.format==="league" && !cfg.final && stageDone("league")){
+    var s=leagueStandings();
+    return {first:s[0].id, second:s[1].id, third:s[2]?s[2].id:null, fourth:s[3]?s[3].id:null};
+  }
+  return null;
+}
+
+/* ================= 畫面 ================= */
+function codeChip(t){ return '<span class="code" style="background:'+t.color+'">'+esc(t.code)+'</span>'; }
+function renderAll(){ renderHero(); renderSchedule(); renderSide(); }
+function renderHero(){
+  if(!game){ $("heroMeta").innerHTML='<span class="pill">四種賽制自由排</span><span class="pill">逐局模擬九局</span><span class="pill">一鍵模擬全部</span>'; return; }
+  var total=game.matches.filter(function(m){return !m.bye;}).length;
+  var done=game.matches.filter(function(m){return m.result;}).length;
+  $("heroTitle").textContent=game.title;
+  $("heroMeta").innerHTML=
+    '<span class="pill">'+esc(FORMATS[game.format].t)+'</span>'+
+    '<span class="pill">已賽 <b>'+done+' / '+total+'</b> 場</span>'+
+    (nextMatch()?'<span class="pill">下一場：第 '+nextMatch().no+' 場</span>':'<span class="pill">賽事結束</span>');
+  var c=championInfo(), banner=$("champBanner");
+  if(c){ banner.textContent="冠軍："+teamById(c.first).name+"　亞軍："+teamById(c.second).name+
+      (c.third?"　季軍："+teamById(c.third).name:"");
+    banner.classList.add("show");
+  } else banner.classList.remove("show");
+  $("nextBtn").disabled=!nextMatch();
+  $("allBtn").disabled=!nextMatch();
+}
+function matchRow(teamId, src, score, isLoser){
+  if(!teamId) return '<div class="row tbd"><span class="code" style="background:#8aa0b4">？</span>'+esc(srcLabel(src))+'</div>';
+  var t=teamById(teamId);
+  return '<div class="row'+(isLoser?' lose':'')+'">'+codeChip(t)+'<span class="tnm">'+esc(t.name)+'</span>'+
+    (score!=null?'<span class="sc">'+score+'</span>':'')+'</div>';
+}
+function renderSchedule(){
+  var html="", lastStage=null, nxt=nextMatch();
+  game.matches.forEach(function(m){
+    var key=m.stageLabel+(m.stage==="group"||m.stage==="league"||m.stage==="super"?"・第 "+m.round+" 輪":"");
+    if(key!==lastStage){ html+='<div class="stage-h">'+esc(key)+'</div>'; lastStage=key; }
+    var st, cls="match";
+    if(m.bye){ st='<span class="st done">輪空晉級</span>'; }
+    else if(m.result){ st='<span class="st done">已結束</span>'; cls+=" playable"; }
+    else if(playable(m)){ st='<span class="st play">開打</span>'; cls+=" playable"; if(nxt&&m.id===nxt.id)cls+=" next"; }
+    else st='<span class="st wait">等待晉級</span>';
+    var loseH=m.result&&m.result.rH<m.result.rA, loseA=m.result&&m.result.rA<m.result.rH;
+    html+='<button type="button" class="'+cls+'" data-match="'+m.id+'">'+
+      '<span class="no">G'+(m.no<10?"0":"")+m.no+'</span><span class="teams">'+
+      matchRow(m.awayId,m.srcA,m.result?m.result.rA:null,loseA)+
+      matchRow(m.homeId,m.srcH,m.result?m.result.rH:null,loseH)+
+      (m.result&&m.result.note?'<div class="note">'+esc(m.result.note)+'</div>':'')+
+      '</span>'+st+'</button>';
+  });
+  $("schedule").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-match]"),function(el){
+    el.addEventListener("click",function(){ openMatch(el.getAttribute("data-match")); });
+  });
+}
+function standTable(rows, advCount, champId){
+  var h='<table class="stand"><tr><th style="text-align:left">隊伍</th><th>勝</th><th>敗</th><th>得分</th><th>失分</th><th>得失差</th></tr>';
+  rows.forEach(function(r,i){
+    var t=teamById(r.id), adv=advCount&&i<advCount;
+    h+='<tr class="'+(champId===r.id?"champ":adv?"adv":"")+'"><td class="tm">'+(i+1)+'. '+esc(t.name)+
+       (adv?'<span class="adv-tag">晉級</span>':'')+'</td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+r.rs+
+       '</td><td>'+r.ra+'</td><td>'+(r.rs-r.ra>0?"+":"")+(r.rs-r.ra)+'</td></tr>';
+  });
+  return h+"</table>";
+}
+function renderSide(){
+  var h="", c=championInfo();
+  if(c){
+    h+='<div class="side-h">最終名次</div><ol class="rank-list">';
+    [c.first,c.second,c.third,c.fourth].forEach(function(id,i){
+      if(id) h+='<li><span class="medal">'+(i+1)+'</span>'+esc(teamById(id).name)+
+        (i===0?' <span style="color:var(--gold)">冠軍</span>':'')+'</li>';
+    });
+    h+="</ol>";
+  }
+  if(game.format==="super"||game.format==="groupko"){
+    game.groups.forEach(function(gr,gi){
+      h+='<div class="side-h">'+game.groupNames[gi]+' 積分榜</div>'+
+         standTable(groupStandings(gi), stageDone("group",gi)?(game.format==="super"?2:cfg.advance):0);
+    });
+    if(game.format==="super"){
+      var ss=superStandings();
+      h+='<div class="side-h">超級循環積分榜</div>';
+      h+= ss? standTable(ss, stageDone("super")?2:0, c?c.first:null)
+             : '<p class="hint">小組賽打完後，前 2 名晉級這裡，同組對戰成績直接帶入。</p>';
+    }
+  } else if(game.format==="league"){
+    h+='<div class="side-h">聯賽積分榜</div>'+standTable(leagueStandings(),0,c?c.first:null);
+  } else {
+    h+='<div class="side-h">晉級狀況</div><p class="hint">單敗淘汰：贏的往前走，輸的回家。點賽程表任一場開打。</p>';
+    var alive={};
+    game.matches.forEach(function(m){
+      if(m.result){ var l=m.result.rH>m.result.rA?m.awayId:m.homeId; alive[l]=false; }
+    });
+    var ids=[]; game.matches.forEach(function(m){
+      [m.homeId,m.awayId].forEach(function(id){ if(id&&ids.indexOf(id)<0)ids.push(id); }); });
+    h+='<ol class="rank-list">'+ids.map(function(id){
+      var out=alive[id]===false;
+      return '<li style="'+(out?'opacity:.45':'')+'"><span class="medal">'+(out?'✕':'●')+'</span>'+
+        esc(teamById(id).name)+(out?'（已淘汰）':'')+'</li>';
+    }).join("")+"</ol>";
+  }
+  h+='<p class="hint" style="margin-top:14px">排名規則：勝場多優先，同勝場比失分少、得失分差。</p>';
+  $("sidePanel").innerHTML=h;
+}
+
+/* ================= 打一場（逐局動畫） ================= */
+var sheetMatch=null, sheetResult=null, sheetStep=0, sheetPlaying=false;
+function openMatch(id){
+  var m=game.matches.filter(function(x){return x.id===id;})[0];
+  if(!m) return;
+  if(!m.homeId||!m.awayId){ toast("這場還在等晉級隊伍出爐"); return; }
+  if(m.bye){ toast(teamById(m.homeId||m.awayId).name+" 首輪輪空，直接晉級"); return; }
+  sheetMatch=m;
+  $("sheetTitle").textContent="第 "+m.no+" 場・"+m.stageLabel;
+  $("sheetVs").textContent=teamById(m.awayId).name+"（客） vs "+teamById(m.homeId).name+"（主）";
+  $("overlay").classList.add("show");
+  if(m.result){ sheetResult=m.result; sheetStep=99; sheetPlaying=false; drawSheet(true); }
+  else startPlay();
+}
+function startPlay(){
+  sheetResult=simulateGame(teamById(sheetMatch.homeId), teamById(sheetMatch.awayId));
+  sheetStep=0; sheetPlaying=true;
+  drawSheet(false);
+  clearInterval(animTimer);
+  animTimer=setInterval(function(){
+    sheetStep++;
+    var total=sheetResult.innA.length*2;
+    if(sheetStep>=total){ finishPlay(); return; }
+    drawSheet(false);
+  },520);
+}
+function finishPlay(){
+  clearInterval(animTimer); sheetPlaying=false; sheetStep=99;
+  sheetMatch.result=sheetResult;
+  refresh(); renderAll(); drawSheet(true);
+  var c=championInfo();
+  if(c && sheetMatch.stage==="final") toast("冠軍出爐："+teamById(c.first).name+"！");
+}
+function drawSheet(finished){
+  var r=sheetResult, m=sheetMatch;
+  var innings=r.innA.length;
+  var shownA=0, shownH=0; /* 已揭曉的半局數 */
+  if(finished||sheetStep>=99){ shownA=innings; shownH=innings; }
+  else { shownA=Math.ceil(sheetStep/2); shownH=Math.floor(sheetStep/2); }
+  var h="<tr><th style='text-align:left;padding-left:10px'>隊伍</th>";
+  for(var i=1;i<=innings;i++) h+="<th>"+i+"</th>";
+  h+="<th>R</th><th>H</th><th>E</th></tr>";
+  function row(teamId, inn, shown, tot, hits, errs, curHalf){
+    var t=teamById(teamId), s='<tr><td class="tm">'+esc(t.name)+"</td>", sum=0;
+    for(var j=0;j<innings;j++){
+      var v=inn[j];
+      if(j<shown){ s+="<td"+(j===shown-1&&!finished?" class='cur'":"")+">"+v+"</td>";
+                   if(typeof v==="number") sum+=v; }
+      else s+="<td>·</td>";
+    }
+    s+='<td class="tot">'+(finished?tot:sum)+"</td><td>"+(finished?hits:"–")+"</td><td>"+(finished?errs:"–")+"</td></tr>";
+    return s;
+  }
+  h+=row(m.awayId,r.innA,shownA,r.rA,r.hA,r.eA);
+  h+=row(m.homeId,r.innH,shownH,r.rH,r.hH,r.eH);
+  $("lineTable").innerHTML=h;
+
+  var pb=$("playBy");
+  if(finished){
+    var win=r.rH>r.rA?teamById(m.homeId):teamById(m.awayId);
+    pb.innerHTML="比賽結束，<b>"+esc(win.name)+"</b> 以 "+Math.max(r.rH,r.rA)+" 比 "+Math.min(r.rH,r.rA)+" 獲勝。"+
+      (r.note?"（"+esc(r.note)+"）":"");
+  }else if(sheetStep===0){
+    pb.innerHTML="Play ball！"+esc(teamById(m.awayId).name)+" 先攻，"+esc(teamById(m.homeId).name)+" 後攻。";
+  }else{
+    var half=sheetStep-1, innNo=Math.floor(half/2)+1, top=half%2===0;
+    var bat=teamById(top?m.awayId:m.homeId);
+    var runs=top?r.innA[innNo-1]:r.innH[innNo-1];
+    var sA=0,sH=0;
+    for(var k=0;k<shownA;k++) if(typeof r.innA[k]==="number")sA+=r.innA[k];
+    for(var k2=0;k2<shownH;k2++) if(typeof r.innH[k2]==="number")sH+=r.innH[k2];
+    var desc = runs==="X" ? "九局下不用打了！"
+      : runs===0 ? "三上三下，沒有得分。"
+      : runs===1 ? "攻下 1 分！"
+      : runs===2 ? "串連安打，攻下 2 分！"
+      : "大局來了，一口氣攻下 "+runs+" 分！";
+    pb.innerHTML="<b>"+innNo+" 局"+(top?"上":"下")+"</b>，"+esc(bat.name)+" "+desc+
+      " 目前比分 "+esc(teamById(m.awayId).name)+" "+sA+"："+sH+" "+esc(teamById(m.homeId).name)+"。";
+  }
+  var btns=$("sheetBtns");
+  if(sheetPlaying){
+    btns.innerHTML='<button type="button" class="btn primary" id="skipBtn">直接看結果</button>'+
+                   '<button type="button" class="btn" id="closeBtn">關閉</button>';
+    $("skipBtn").onclick=finishPlay;
+  }else{
+    var nxt=nextMatch();
+    btns.innerHTML=
+      (nxt?'<button type="button" class="btn primary" id="sheetNextBtn">打下一場（第 '+nxt.no+' 場）</button>':'')+
+      '<button type="button" class="btn" id="replayBtn">重打本場</button>'+
+      '<button type="button" class="btn navy" id="closeBtn">回到賽程表</button>';
+    if(nxt) $("sheetNextBtn").onclick=function(){ openMatch(nxt.id); };
+    $("replayBtn").onclick=function(){ clearResultCascade(sheetMatch); refresh(); renderAll(); startPlay(); };
+  }
+  $("closeBtn").onclick=closeSheet;
+}
+function closeSheet(){
+  clearInterval(animTimer);
+  if(sheetPlaying && sheetMatch && !sheetMatch.result){ sheetMatch.result=sheetResult; refresh(); renderAll(); }
+  sheetPlaying=false;
+  $("overlay").classList.remove("show");
+}
+/* 重打一場：連帶清除受它影響的後續場次比分 */
+function clearResultCascade(m){
+  var queue=[m], seen={};
+  while(queue.length){
+    var cur=queue.shift();
+    if(seen[cur.id]) continue; seen[cur.id]=true;
+    cur.result=null;
+    game.matches.forEach(function(x){
+      [x.srcH,x.srcA].forEach(function(src){
+        if(!src) return;
+        var depends=false;
+        if((src.type==="winner"||src.type==="loser")&&src.matchId===cur.id) depends=true;
+        if(src.type==="groupRank"&&cur.stage==="group"&&cur.group===src.group) depends=true;
+        if(src.type==="superRank"&&(cur.stage==="super"||cur.stage==="group")) depends=true;
+        if(src.type==="leagueRank"&&cur.stage==="league") depends=true;
+        if(depends&&x.result) queue.push(x);
+      });
+    });
+  }
+}
+
+/* ================= 模擬全部 / 下一場 / 重置 ================= */
+function playInstant(m){
+  m.result=simulateGame(teamById(m.homeId), teamById(m.awayId));
+  refresh();
+}
+$("nextBtn").addEventListener("click",function(){
+  var m=nextMatch(); if(m) openMatch(m.id);
+});
+$("allBtn").addEventListener("click",function(){
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; $("allBtn").textContent="一鍵模擬全部賽程"; return; }
+  if(!nextMatch()) return;
+  $("allBtn").textContent="停止模擬";
+  autoTimer=setInterval(function(){
+    var m=nextMatch();
+    if(!m){ clearInterval(autoTimer); autoTimer=null; $("allBtn").textContent="一鍵模擬全部賽程";
+      var c=championInfo(); if(c) toast("模擬完成，冠軍是 "+teamById(c.first).name+"！");
+      renderAll(); return; }
+    playInstant(m); renderAll();
+    var el=document.querySelector('[data-match="'+m.id+'"]');
+    if(el) el.scrollIntoView({block:"nearest",behavior:"smooth"});
+  },260);
+});
+$("resetBtn").addEventListener("click",function(){
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; $("allBtn").textContent="一鍵模擬全部賽程"; }
+  game.matches.forEach(function(m){ m.result=null; });
+  refresh(); renderAll(); toast("比分全部重置，可以重打了");
+});
+$("editBtn").addEventListener("click",function(){
+  $("playSection").classList.remove("show");
+  $("actionBar").classList.remove("show");
+  $("setupPanel").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("copyBtn").addEventListener("click",function(){
+  var lines=[game.title+"（"+FORMATS[game.format].t+"）"];
+  game.matches.forEach(function(m){
+    if(m.bye){ lines.push("第"+m.no+"場 "+m.stageLabel+"："+teamById(m.homeId||m.awayId).name+" 輪空晉級"); return; }
+    var a=m.awayId?teamById(m.awayId).name:srcLabel(m.srcA);
+    var h=m.homeId?teamById(m.homeId).name:srcLabel(m.srcH);
+    lines.push("第"+m.no+"場 "+m.stageLabel+"："+a+(m.result?" "+m.result.rA+"："+m.result.rH+" ":" vs ")+h+
+      (m.result&&m.result.note?"（"+m.result.note+"）":""));
+  });
+  var c=championInfo();
+  if(c) lines.push("冠軍 "+teamById(c.first).name+"／亞軍 "+teamById(c.second).name+
+    (c.third?"／季軍 "+teamById(c.third).name:""));
+  var text=lines.join("\n");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("賽事結果已複製");},
+      function(){toast("複製失敗，請再試一次");});
+  }else toast("這個瀏覽器不支援複製");
+});
+$("overlay").addEventListener("click",function(e){ if(e.target===$("overlay")) closeSheet(); });
+
+/* ================= 設定區 ================= */
+function renderFormats(){
+  $("fmtGrid").innerHTML=Object.keys(FORMATS).map(function(k){
+    var f=FORMATS[k];
+    return '<button type="button" class="fmt'+(cfg.format===k?" on":"")+'" data-fmt="'+k+'">'+
+      '<span class="t">'+f.t+'<span class="badge">'+f.badge+'</span></span>'+
+      '<span class="d" style="display:block">'+f.d+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fmt]"),function(el){
+    el.addEventListener("click",function(){ cfg.format=el.getAttribute("data-fmt"); renderFormats(); syncOpts(); });
+  });
+}
+function syncOpts(){
+  $("optGroups").style.display = cfg.format==="groupko" ? "" : "none";
+  $("optAdvance").style.display = cfg.format==="groupko" ? "" : "none";
+  $("optBronze").style.display = cfg.format==="league" ? "none" : "";
+  $("optFinal").style.display = cfg.format==="league" ? "" : "none";
+  updateSelHint();
+}
+function segWire(id, key, isNum){
+  Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){
+    b.addEventListener("click",function(){
+      Array.prototype.forEach.call($(id).querySelectorAll("button"),function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      cfg[key]=isNum?parseInt(b.getAttribute("data-v"),10):b.getAttribute("data-v");
+      updateSelHint();
+    });
+  });
+}
+function renderTeams(){
+  $("teamGrid").innerHTML=teams.map(function(t){
+    return '<button type="button" class="team'+(selected[t.id]?" on":"")+'" data-team="'+t.id+'" aria-pressed="'+!!selected[t.id]+'">'+
+      codeChip(t)+'<span><span class="nm">'+esc(t.name)+'</span><br><span class="pw">戰力 '+t.power+'</span>'+
+      '<span class="bar" style="display:block"><i style="width:'+t.power+'%"></i></span></span></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-team]"),function(el){
+    el.addEventListener("click",function(){
+      var id=el.getAttribute("data-team");
+      if(selected[id]) delete selected[id]; else selected[id]=true;
+      renderTeams();
+    });
+  });
+  updateSelHint();
+}
+function updateSelHint(){
+  var n=Object.keys(selected).length;
+  $("selCount").textContent=n;
+  var hint="";
+  if(cfg.format==="super") hint="（超級循環：2 組、每組前 2 晉級，建議 12 隊）";
+  else if(cfg.format==="groupko") hint="（"+cfg.groups+" 組、每組取 "+cfg.advance+" 隊進淘汰賽）";
+  else if(cfg.format==="knockout") hint="（單敗淘汰，8 或 16 隊最剛好）";
+  else hint="（單循環共 "+(n*(n-1)/2)+" 場）";
+  $("selHint").textContent=" "+hint;
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"),function(b){
+  b.addEventListener("click",function(){
+    var n=parseInt(b.getAttribute("data-pick"),10);
+    selected={};
+    teams.slice().sort(function(a,b2){return b2.power-a.power;}).slice(0,n)
+      .forEach(function(t){selected[t.id]=true;});
+    renderTeams();
+  });
+});
+$("pickRandom").addEventListener("click",function(){
+  selected={};
+  shuffle(teams).slice(0,12).forEach(function(t){selected[t.id]=true;});
+  renderTeams();
+});
+$("pickClear").addEventListener("click",function(){ selected={}; renderTeams(); });
+$("newTeamPow").addEventListener("input",function(){ $("powVal").textContent=this.value; });
+var customCount=0;
+$("addTeamBtn").addEventListener("click",function(){
+  var name=$("newTeamName").value.trim();
+  if(!name){ toast("先輸入自訂隊伍名稱"); return; }
+  customCount++;
+  var colors=["#6b21a8","#0f766e","#b45309","#be123c","#1d4ed8","#4d7c0f"];
+  var t={id:"c"+customCount, code:"C"+customCount, name:name,
+         power:parseInt($("newTeamPow").value,10), color:colors[customCount%colors.length], custom:true};
+  teams.push(t); selected[t.id]=true;
+  $("newTeamName").value="";
+  renderTeams(); toast(name+" 已加入並選取");
+});
+$("presetSel").addEventListener("change",function(){
+  if(this.value==="__custom") $("customName").focus();
+});
+$("customName").addEventListener("input",function(){
+  if(this.value.trim()) $("presetSel").value="__custom";
+});
+$("chkBronze").addEventListener("change",function(){ cfg.bronze=this.checked; });
+$("chkFinal").addEventListener("change",function(){ cfg.final=this.checked; });
+$("genBtn").addEventListener("click",generate);
+
+segWire("segGroups","groups",true);
+segWire("segAdvance","advance",true);
+segWire("segSeed","seed",false);
+renderFormats(); syncOpts(); renderTeams(); renderHero();
+</script>
+</body>
+</html>
