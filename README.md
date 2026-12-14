@@ -11,4 +11,4 @@
 
 純前端單檔程式（`index.html`），無後端、無資料庫，模擬狀態只存在當下頁面，重新整理即重置。
 
-線上玩：https://wengming-jimmy.github.io/wbsc-baseball-simulator/
+線上玩：https://300a2office-art.github.io/wbsc-baseball-simulator/
